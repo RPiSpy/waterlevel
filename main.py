@@ -23,7 +23,7 @@
 # Software : main.py and config.py should be copied to Pi Pico
 #
 # Author   : Matt Hawkins
-# Date     : 06/05/2026
+# Date     : 20/05/2026
 # Website  : https://www.raspberrypi-spy.co.uk/
 #-----------------------------------------------------------------------------#
 
@@ -61,8 +61,9 @@ ledg2 = Pin(21, Pin.OUT) # Green 2
 
 # Setup level sensors
 level1 = Pin(2, Pin.IN) # Bottom of tank
-level2 = Pin(3, Pin.IN) # Middle of tank
-level3 = Pin(4, Pin.IN) # Top of tank
+level2 = Pin(3, Pin.IN)
+level3 = Pin(4, Pin.IN)
+level4 = Pin(5, Pin.IN) # Top of tank
 
 # Setup ADC
 adc_value = machine.ADC(26)
@@ -83,7 +84,7 @@ if cell_voltage<c.CELL_TRIGGER_VOLTAGE:
     makesound(5000,0.5,0.5)
     makesound(2000,0.5,0.5)
 else:
-    makesound(30000,1,2)    
+    makesound(30000,2,2)    
     
 # Set all LEDs off
 ledr1.off()
@@ -97,18 +98,37 @@ while True:
     level1val = not(level1.value())
     level2val = not(level2.value())
     level3val = not(level3.value())
-
-    print("1 [", level1val, "]", " 2 [", level2val, "]" ,"3 [", level3val, "]")
+    level4val = not(level4.value())
+    
+    print("1 [", level1val, "]", " 2 [", level2val, "]" ,"3 [", level3val, "]" ,"4 [", level4val, "]")
 
     # Check status of level sensors
-    if (level3val):
-        print("Tank level High")
+    if (level4val):
+        print("Tank level Full")
 
         ledr1.off()
         leda1.on()
         leda2.on()
         ledg1.on()
         ledg2.on()
+
+        if (not(level3val) or not(level2val) or not(level1val)):
+            print("WARNING: Lvl4 active but Lvl3, Lvl2 or Lvl1 not active!")
+            ledr1.on()
+
+        makesound(10000,0.2,c.SOUND_DELAY)
+        makesound(10000,0.2,c.SOUND_DELAY)
+        makesound(10000,0.2,c.SOUND_DELAY)
+        makesound(10000,0.2,c.SOUND_DELAY)
+
+    elif (level3val):
+        print("Tank level High")
+
+        ledr1.off()
+        leda1.on()
+        leda2.on()
+        ledg1.on()
+        ledg2.off()
 
         if (not(level2val) or not(level1val)):
             print("WARNING: Lvl3 active but Lvl1 or Lvl2 not active!")
@@ -154,6 +174,6 @@ while True:
         ledg1.off()
         ledg2.off()
 
-        makesound(20000,0.2,c.SOUND_DELAY)
+        makesound(20000,0.8,c.SOUND_DELAY)
 
     time.sleep(c.LOOP_DELAY)
